@@ -61,7 +61,7 @@ platform: "Platform API (used in all processes)" {
     style.stroke: "#263238"
     style.font-color: "#ffffff"
   }
-  SpyrePlatform: "TorchSpyrePlatform\n(forces float16, eager,\nCompilationMode.NONE)" {
+  SpyrePlatform: "TorchSpyrePlatform\n(forces float16; default\nSTOCK_TORCH_COMPILE,\n--enforce-eager → NONE)" {
     style.fill: "#1565c0"
     style.stroke: "#0d47a1"
     style.font-color: "#ffffff"
@@ -98,7 +98,7 @@ worker: "n == TP size worker procs" {
     style.stroke: "#263238"
     style.font-color: "#ffffff"
   }
-  SpyreComm: "SpyreCommunicator\n(manual TP=2 all_reduce;\nlist-form all_gather)" {
+  SpyreComm: "SpyreCommunicator\n(allreduce/allgather lower\nin-graph; eager fallback)" {
     style.fill: "#1565c0"
     style.stroke: "#0d47a1"
     style.font-color: "#ffffff"
@@ -134,7 +134,7 @@ worker: "n == TP size worker procs" {
     style.stroke: "#263238"
     style.font-color: "#ffffff"
   }
-  SpyreAttnBackend: SpyreAttentionBackend {
+  SpyreAttnBackend: "SpyreAttentionBackend\n(head-major KV cache)" {
     style.fill: "#1565c0"
     style.stroke: "#0d47a1"
     style.font-color: "#ffffff"
@@ -147,6 +147,18 @@ worker: "n == TP size worker procs" {
     style.bold: true
   }
   SpyreMetaBuilder: SpyreAttentionMetadataBuilder {
+    style.fill: "#1565c0"
+    style.stroke: "#0d47a1"
+    style.font-color: "#ffffff"
+    style.bold: true
+  }
+  SpyreEncoderAttnBackend: "SpyreEncoderAttentionBackend\n(encoder-only, no KV cache)" {
+    style.fill: "#1565c0"
+    style.stroke: "#0d47a1"
+    style.font-color: "#ffffff"
+    style.bold: true
+  }
+  SpyreEncoderAttnImpl: "SpyreEncoderAttentionImpl\n(bidirectional SDPA)" {
     style.fill: "#1565c0"
     style.stroke: "#0d47a1"
     style.font-color: "#ffffff"
@@ -171,6 +183,9 @@ worker: "n == TP size worker procs" {
   SpyreModelRunner -> Sampler
   SpyreAttnBackend -> SpyreAttnImpl: creates
   SpyreAttnBackend -> SpyreMetaBuilder: creates
+  SpyreAttnBackend -> SpyreEncoderAttnBackend: "▷" {style.stroke-dash: 3}
+  SpyreAttnImpl -> SpyreEncoderAttnImpl: "▷" {style.stroke-dash: 3}
+  SpyreEncoderAttnBackend -> SpyreEncoderAttnImpl: creates
 }
 
 api.EngineClient -> engine.EngineCore: {style.stroke-dash: 3}
